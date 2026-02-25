@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOMO – La Bataille des Mots</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card-bg: #1e1e1e;
+    --blue: #2979ff;
+    --blue-light: #5a9cff;
+    --red: #f5222d;
+    --red-light: #ff6b72;
+    --gold: #ffd700;
+    --green: #00c853;
+    --purple: #a64dff;
+    --orange: #ff6d00;
+    --pink: #e91e8c;
+    --teal: #00bcd4;
+    --text: #f0f0f0;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(41,121,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(245,34,45,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── CARD ── */
+  .card-wrapper {
+    perspective: 1000px;
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 660px);
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: clamp(1.2rem,3.5vw,2.5rem) clamp(1.2rem,4.5vw,3rem);
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03);
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s;
+  }
+
+  /* Card accent glow based on special type */
+  .card.special-flash   { border-color: rgba(255,215,0,0.3); }
+  .card.special-inversion { border-color: rgba(166,77,255,0.3); }
+  .card.special-syllable  { border-color: rgba(0,200,83,0.3); }
+  .card.special-oral      { border-color: rgba(255,109,0,0.3); }
+  .card.special-english   { border-color: rgba(231,76,60,0.3); }
+  .card.special-marseille { border-color: rgba(0,188,212,0.3); }
+
+  @keyframes flipIn {
+    0%   { transform: rotateY(-90deg) scale(0.9); opacity: 0; }
+    60%  { transform: rotateY(8deg) scale(1.02); opacity: 1; }
+    100% { transform: rotateY(0deg) scale(1); }
+  }
+  .card.flipping { animation: flipIn 0.4s cubic-bezier(0.22,0.61,0.36,1) forwards; }
+
+  /* ── LETTERS ── */
+  .letters-section { display:flex; flex-direction:column; align-items:center; gap:1rem; width:100%; }
+  .letters-group   { display:flex; flex-direction:column; align-items:center; gap:0.5rem; width:100%; }
+  .group-label     { font-size:clamp(0.6rem,1.1vw,0.75rem); text-transform:uppercase; letter-spacing:0.3em; font-weight:900; }
+  .letters-row     { display:flex; gap:clamp(0.4rem,1.2vw,0.9rem); flex-wrap:wrap; justify-content:center; }
+
+  .letter-chip {
+    width: clamp(52px,9vw,82px);
+    height: clamp(52px,9vw,82px);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.9rem,4vw,3.2rem);
+  }
+  .letter-chip.blue { background:linear-gradient(145deg,#1a56e8,var(--blue)); color:#fff; box-shadow:0 8px 24px rgba(41,121,255,0.4),inset 0 1px 0 rgba(255,255,255,0.15); }
+  .letter-chip.red  { background:linear-gradient(145deg,#c8001d,var(--red));  color:#fff; box-shadow:0 8px 24px rgba(245,34,45,0.4),inset 0 1px 0 rgba(255,255,255,0.15); }
+
+  .divider { width:55%; height:1px; background:linear-gradient(to right,transparent,#333,transparent); }
+
+  /* ── BADGES ── */
+  .theme-badge {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50px;
+    padding: 0.45em 1.3em;
+    font-size: clamp(0.8rem,1.7vw,1rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .syllable-badge {
+    border-radius: 14px;
+    padding: 0.55em 1.4em;
+    font-size: clamp(0.85rem,1.8vw,1.1rem);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    background: rgba(0,200,83,0.12);
+    border: 1px solid rgba(0,200,83,0.35);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .syllable-badge .syl { font-size:1.5em; letter-spacing:0; color:#fff; }
+
+  /* ── SPECIAL BANNERS ── */
+  .special-banner {
+    border-radius: 14px;
+    padding: 0.6em 1.6em;
+    font-size: clamp(0.85rem,1.8vw,1.1rem);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.15em;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    text-align: center;
+  }
+  .special-banner.flash     { background:linear-gradient(135deg,#b8860b,var(--gold)); color:#000; box-shadow:0 6px 20px rgba(255,215,0,0.3); }
+  .special-banner.inversion { background:linear-gradient(135deg,#5500cc,var(--purple)); color:#fff; box-shadow:0 6px 20px rgba(166,77,255,0.35); }
+  .special-banner.english   { background:linear-gradient(135deg,#8b0000,#c0392b); color:#fff; box-shadow:0 6px 20px rgba(192,57,43,0.35); }
+  .special-banner.marseille { background:linear-gradient(135deg,#006994,var(--teal)); color:#fff; box-shadow:0 6px 20px rgba(0,188,212,0.35); }
+  .special-banner.oral      { background:linear-gradient(135deg,#c43e00,var(--orange)); color:#fff; box-shadow:0 6px 20px rgba(255,109,0,0.35); }
+  .special-banner.whisper   { background:linear-gradient(135deg,#1a1a2e,#383860); color:#aaa; box-shadow:0 6px 20px rgba(0,0,0,0.5); border:1px solid #555; }
+  .special-banner.sing      { background:linear-gradient(135deg,#880044,var(--pink)); color:#fff; box-shadow:0 6px 20px rgba(233,30,140,0.35); }
+  .special-banner.robot     { background:linear-gradient(135deg,#1a3a1a,#2e7d32); color:#a5d6a7; box-shadow:0 6px 20px rgba(46,125,50,0.35); font-family:'Courier New',monospace; letter-spacing:0.25em; }
+  .special-banner.backwards { background:linear-gradient(135deg,#2a0a3a,#6a1b9a); color:#ce93d8; box-shadow:0 6px 20px rgba(106,27,154,0.35); }
+
+  .inversion-note { font-size:clamp(0.65rem,1.2vw,0.8rem); color:var(--purple); letter-spacing:0.1em; text-transform:uppercase; font-weight:900; margin-top:-0.4rem; }
+
+  /* ── FLASH TIMER ── */
+  .flash-timer { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.8rem,7vw,5rem); color:var(--gold); text-shadow:0 0 30px rgba(255,215,0,0.5); line-height:1; }
+  .flash-timer.urgent { color:var(--red-light); text-shadow:0 0 30px rgba(255,107,114,0.7); animation:pulse 0.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align:center; color:var(--muted); font-size:clamp(1rem,2.2vw,1.2rem); font-weight:700; letter-spacing:0.05em; line-height:1.6; padding:1rem; }
+  .empty-state .big-icon { font-size:clamp(2.8rem,5.5vw,4rem); display:block; margin-bottom:0.5em; }
+
+  /* ── BUTTONS ── */
+  .btn-new {
+    position:relative; z-index:1; margin-top:1.8rem;
+    background:linear-gradient(135deg,var(--blue),#1a56e8);
+    color:#fff; border:none; border-radius:60px;
+    padding:clamp(0.85rem,1.8vw,1rem) clamp(2.2rem,5.5vw,3.5rem);
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(1.2rem,2.8vw,1.7rem);
+    letter-spacing:0.2em; cursor:pointer;
+    box-shadow:0 8px 32px rgba(41,121,255,0.4);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    user-select:none;
+  }
+  .btn-new:hover { transform:translateY(-3px) scale(1.02); box-shadow:0 14px 40px rgba(41,121,255,0.55); }
+  .btn-new:active { transform:translateY(0) scale(0.98); }
+
+  .btn-rules {
+    position:fixed; top:1.2rem; right:1.4rem; z-index:10;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12);
+    border-radius:50px; padding:0.5em 1.2em;
+    font-family:'Nunito',sans-serif; font-size:clamp(0.72rem,1.3vw,0.88rem);
+    font-weight:900; color:var(--muted); cursor:pointer; letter-spacing:0.1em;
+    transition:background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .btn-rules:hover { background:rgba(255,255,255,0.1); color:var(--text); border-color:rgba(255,255,255,0.25); }
+
+  .hint { position:relative; z-index:1; margin-top:1rem; font-size:clamp(0.6rem,1.1vw,0.75rem); color:#3a3a3a; letter-spacing:0.1em; text-transform:uppercase; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.87); backdrop-filter:blur(6px);
+    z-index:100; display:flex; align-items:center; justify-content:center;
+    padding:1.5rem; opacity:0; pointer-events:none; transition:opacity 0.25s ease;
+  }
+  .modal-overlay.visible { opacity:1; pointer-events:all; }
+
+  .modal {
+    background:#1a1a1a; border:1px solid #2e2e2e; border-radius:24px;
+    padding:clamp(1.5rem,4vw,2.5rem) clamp(1.5rem,5vw,3rem);
+    max-width:580px; width:100%; max-height:90vh; overflow-y:auto;
+    box-shadow:0 30px 80px rgba(0,0,0,0.7);
+    transform:translateY(20px) scale(0.97); transition:transform 0.25s ease; position:relative;
+  }
+  .modal-overlay.visible .modal { transform:translateY(0) scale(1); }
+
+  .modal-title {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(1.6rem,3.5vw,2.2rem);
+    letter-spacing:0.15em; margin-bottom:1.4rem;
+    background:linear-gradient(135deg,var(--blue-light),#fff,var(--red-light));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .modal-close { position:absolute; top:1rem; right:1.2rem; background:none; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; transition:color 0.15s; }
+  .modal-close:hover { color:var(--text); }
+
+  .rule-block { margin-bottom:1.1rem; }
+  .rule-block h3 { font-size:clamp(0.65rem,1.2vw,0.8rem); text-transform:uppercase; letter-spacing:0.2em; color:var(--muted); margin-bottom:0.45rem; font-weight:900; }
+  .rule-block p { font-size:clamp(0.82rem,1.5vw,0.95rem); line-height:1.65; color:#ccc; font-weight:700; }
+
+  .rule-chips { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.45rem; }
+  .rule-chip { border-radius:10px; padding:0.35em 0.9em; font-size:clamp(0.75rem,1.3vw,0.9rem); font-family:'Bebas Neue',sans-serif; letter-spacing:0.08em; }
+  .rule-chip.blue    { background:linear-gradient(135deg,#1a56e8,var(--blue)); color:#fff; }
+  .rule-chip.red     { background:linear-gradient(135deg,#c8001d,var(--red)); color:#fff; }
+  .rule-chip.gold    { background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.3); color:var(--gold); }
+  .rule-chip.purple  { background:rgba(166,77,255,0.15); border:1px solid rgba(166,77,255,0.3); color:#c084ff; }
+  .rule-chip.green   { background:rgba(0,200,83,0.12); border:1px solid rgba(0,200,83,0.3); color:var(--green); }
+  .rule-chip.orange  { background:rgba(255,109,0,0.12); border:1px solid rgba(255,109,0,0.3); color:#ff9540; }
+
+  .modal-divider { height:1px; background:linear-gradient(to right,transparent,#2e2e2e,transparent); margin:1.1rem 0; }
+
+  .btn-start {
+    width:100%; margin-top:1.5rem;
+    background:linear-gradient(135deg,var(--blue),#1a56e8);
+    color:#fff; border:none; border-radius:60px; padding:0.9em 2em;
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(1.1rem,2.3vw,1.35rem);
+    letter-spacing:0.2em; cursor:pointer; box-shadow:0 8px 28px rgba(41,121,255,0.35);
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(41,121,255,0.5); }
+
+  /* ── TAG CATEGORY pill ── */
+  .category-pill {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid #333;
+    border-radius: 20px;
+    padding: 0.15em 0.7em;
+    position: absolute;
+    top: 0.5rem;
+    left: 0.7rem;
+  }
+</style>
+</head>
+<body>
+
+<button class="btn-rules" onclick="openRules()">📖 Règles</button>
+
+<!-- ── MODAL RÈGLES ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeRules()">✕</button>
+    <div class="modal-title">Comment jouer ?</div>
+
+    <div class="rule-block">
+      <h3>🎯 Objectif</h3>
+      <p>Soyez le plus rapide à crier un mot respectant <em>toutes</em> les contraintes de la carte. Le dernier à trouver (ou le premier à se tromper) ramasse les cartes. Celui qui en a le moins à la fin gagne !</p>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <div class="rule-block">
+      <h3>🔵 Lettre bleue — Obligatoire</h3>
+      <p>Le mot doit contenir cette lettre.</p>
+      <div class="rule-chips"><span class="rule-chip blue">A</span><span class="rule-chip blue">R</span></div>
+    </div>
+
+    <div class="rule-block">
+      <h3>🔴 Lettre rouge — Interdite</h3>
+      <p>Le mot ne doit pas contenir cette lettre.</p>
+      <div class="rule-chips"><span class="rule-chip red">E</span></div>
+    </div>
+
+    <div class="rule-block">
+      <h3>🏷️ Thème imposé (optionnel)</h3>
+      <p>Le mot doit appartenir à la catégorie affichée. Les thèmes vont du classique au pop culture !</p>
+      <div class="rule-chips">
+        <span class="rule-chip gold">🐾 Animal</span>
+        <span class="rule-chip gold">📺 Série Netflix</span>
+        <span class="rule-chip gold">🍺 Ce qu'on dit à l'apéro</span>
+      </div>
+    </div>
+
+    <div class="rule-block">
+      <h3>🟢 Contrainte de syllabe (optionnel)</h3>
+      <p>Le mot doit <strong>commencer</strong> ou <strong>finir</strong> par la syllabe indiquée.</p>
+      <div class="rule-chips">
+        <span class="rule-chip green">Commence par "MA"</span>
+        <span class="rule-chip green">Finit par "ON"</span>
+      </div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <div class="rule-block">
+      <h3>✨ Cartes spéciales</h3>
+
+      <div class="rule-chips" style="margin-bottom:0.4rem"><span class="rule-chip gold">⚡ Flash</span></div>
+      <p>Trouve un mot en 5 secondes !</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip purple">🔄 Inversion</span></div>
+      <p>Bleu et rouge s'inversent.</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip red">🇬🇧 Accent anglais</span></div>
+      <p>Dire le mot avec un accent anglais exagéré.</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip" style="background:rgba(0,188,212,0.12);border:1px solid rgba(0,188,212,0.3);color:var(--teal)">🌊 Accent marseillais</span></div>
+      <p>Dire le mot avec un accent marseillais. <em>"Tè !"</em></p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip orange">🎤 En chantant</span></div>
+      <p>Le mot doit être <strong>chanté</strong> (sur n'importe quelle mélodie).</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip" style="background:rgba(30,30,60,0.5);border:1px solid #555;color:#aaa">🤫 En chuchotant</span></div>
+      <p>Le mot doit être <strong>chuchoté</strong> — tout le monde tend l'oreille !</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip" style="background:rgba(30,80,30,0.3);border:1px solid #2e7d32;color:#a5d6a7">🤖 Voix de robot</span></div>
+      <p>Dire le mot en imitant une voix de robot saccadée.</p>
+
+      <div class="rule-chips" style="margin:0.7rem 0 0.4rem"><span class="rule-chip" style="background:rgba(60,10,80,0.3);border:1px solid #6a1b9a;color:#ce93d8">🔃 À l'envers</span></div>
+      <p>Dire le mot en inversant les syllabes ou les sons. Le groupe valide ensemble.</p>
+    </div>
+
+    <button class="btn-start" onclick="closeRules()">✦ C'est parti !</button>
+  </div>
+</div>
+
+<!-- ── JEU ── -->
+<div class="card-wrapper">
+  <div class="card" id="card">
+    <div class="empty-state">
+      <span class="big-icon">🃏</span>
+      Appuie sur le bouton<br>pour révéler une carte !
+    </div>
+  </div>
+</div>
+
+<button class="btn-new" onclick="newCard()">✦ NOUVELLE CARTE</button>
+<div class="hint">Appuie sur la carte ou le bouton</div>
+
+<script>
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+// ── THÈMES ────────────────────────────────────────────────────────────────
+const THEMES = [
+  // Classiques
+  { t:'🐾 Animal', cat:'classique' },
+  { t:'👤 Prénom', cat:'classique' },
+  { t:'💼 Métier', cat:'classique' },
+  { t:'🍳 Objet de cuisine', cat:'classique' },
+  { t:'🌍 Pays', cat:'classique' },
+  { t:'⚽ Sport', cat:'classique' },
+  { t:'🎨 Couleur', cat:'classique' },
+  { t:'🍎 Fruit ou légume', cat:'classique' },
+  { t:'👕 Vêtement', cat:'classique' },
+  { t:'🚗 Véhicule', cat:'classique' },
+  { t:'🌿 Plante', cat:'classique' },
+  { t:'🏠 Meuble ou objet de salon', cat:'classique' },
+  { t:'🎵 Instrument de musique', cat:'classique' },
+  { t:'🍕 Plat ou recette', cat:'classique' },
+  { t:'🏙️ Ville française', cat:'classique' },
+  { t:'🐟 Poisson ou fruit de mer', cat:'classique' },
+  { t:'🔧 Outil de bricolage', cat:'classique' },
+  { t:'🌊 Endroit de vacances', cat:'classique' },
+
+  // Pop culture
+  { t:'📺 Série Netflix ou Prime', cat:'pop' },
+  { t:'🎬 Personnage de film d\'animation', cat:'pop' },
+  { t:'🦸 Super-héros Marvel ou DC', cat:'pop' },
+  { t:'🎮 Jeu vidéo', cat:'pop' },
+  { t:'😂 Mème ou expression internet', cat:'pop' },
+  { t:'🎤 Artiste de musique connu', cat:'pop' },
+  { t:'🍿 Film sorti ces 5 ans', cat:'pop' },
+  { t:'📱 Appli ou réseau social', cat:'pop' },
+  { t:'👟 Marque de fringues ou chaussures', cat:'pop' },
+  { t:'🏆 Sportif ou sportive connu(e)', cat:'pop' },
+  { t:'🤳 Influenceur ou personnalité YouTube', cat:'pop' },
+  { t:'🎭 Acteur ou actrice', cat:'pop' },
+  { t:'🎲 Jeu de société', cat:'pop' },
+  { t:'🌐 Pays qui fait l\'actu en ce moment', cat:'pop' },
+  { t:'🚀 Truc qu\'on verra dans 10 ans', cat:'pop' },
+
+  // Apéro / adulte soft
+  { t:'🍺 Ce qu\'on commande au bar', cat:'apero' },
+  { t:'😅 Un truc qu\'on dit quand on est bourré', cat:'apero' },
+  { t:'🍾 Prétexte pour faire la fête', cat:'apero' },
+  { t:'😬 Ce qu\'on fait pour draguer (et qui rate)', cat:'apero' },
+  { t:'🥱 Un truc chiant au boulot', cat:'apero' },
+  { t:'🤥 Un mensonge poli qu\'on dit souvent', cat:'apero' },
+  { t:'😤 Ce qui énerve en open space', cat:'apero' },
+  { t:'🧀 Un fromage français (oui, juste un fromage)', cat:'apero' },
+  { t:'💸 Ce sur quoi on dépense trop', cat:'apero' },
+  { t:'📲 Ce qu\'on fait aux toilettes', cat:'apero' },
+  { t:'🫡 Un truc que dirait un manager', cat:'apero' },
+  { t:'🎁 Cadeau nul qu\'on a quand même fait semblant d\'aimer', cat:'apero' },
+  { t:'🏖️ Ce qu\'on dit le lundi matin', cat:'apero' },
+];
+
+// ── SYLLABES ──────────────────────────────────────────────────────────────
+const SYLLABLES_START = ['MA','LE','BO','CA','TU','MI','RE','PA','SO','LI','FO','SA','DU','NA','VE','CHA','TRE','PRO','COM','BEL'];
+const SYLLABLES_END   = ['ON','ER','IE','EUR','AN','IS','OUR','AGE','MENT','UR','OT','AIN','AIR','EAU','ETTE','IN','OU','IT','AT','IF'];
+
+// ── SPÉCIALES ORALES ──────────────────────────────────────────────────────
+const ORAL_SPECIALS = [
+  { id:'english',   label:'🇬🇧 Accent anglais !',    desc:'Prononce le mot avec un accent anglais exagéré.' },
+  { id:'marseille', label:'🌊 Accent marseillais !',  desc:'Prononce le mot comme si tu venais de Marseille. Tè !' },
+  { id:'sing',      label:'🎤 En chantant !',          desc:'Tu dois chanter le mot — n\'importe quelle mélodie.' },
+  { id:'whisper',   label:'🤫 En chuchotant !',        desc:'Dis le mot tout bas. Tout le monde tend l\'oreille.' },
+  { id:'robot',     label:'🤖 Voix de robot !',        desc:'Dis le mot en imitant une voix de robot saccadée.' },
+  { id:'backwards', label:'🔃 À l\'envers !',          desc:'Inverse les syllabes ou les sons. Le groupe valide.' },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let flashInterval = null;
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => setTimeout(openRules, 100));
+
+function openRules()  { document.getElementById('modalOverlay').classList.add('visible'); }
+function closeRules() { document.getElementById('modalOverlay').classList.remove('visible'); }
+function closeOnOverlay(e) { if (e.target===document.getElementById('modalOverlay')) closeRules(); }
+
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function pick(arr,n){ return shuffle(arr).slice(0,n); }
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// ── GENERATE CARD ─────────────────────────────────────────────────────────
+function newCard() {
+  clearInterval(flashInterval);
+
+  // Letters
+  const blueCount = Math.random()<0.5 ? 1 : (Math.random()<0.55 ? 2 : 3);
+  const blueLetters = pick(ALPHABET, blueCount);
+  const remaining = ALPHABET.filter(l=>!blueLetters.includes(l));
+  const redCount = Math.random()<0.6 ? 1 : 2;
+  const redLetters = pick(remaining, redCount);
+
+  // Theme (35% chance)
+  const theme = Math.random()<0.35 ? rand(THEMES) : null;
+
+  // Syllable constraint (20% chance, independent)
+  let syllable = null;
+  if (Math.random()<0.20) {
+    const dir = Math.random()<0.5 ? 'start' : 'end';
+    const syl = dir==='start' ? rand(SYLLABLES_START) : rand(SYLLABLES_END);
+    syllable = { dir, syl };
+  }
+
+  // Special (25% chance)
+  // Roll type: flash (30%) | inversion (20%) | oral (50%)
+  let special = null;
+  if (Math.random()<0.25) {
+    const roll = Math.random();
+    if (roll<0.30) special = { type:'flash' };
+    else if (roll<0.50) special = { type:'inversion' };
+    else special = { type:'oral', oral: rand(ORAL_SPECIALS) };
+  }
+
+  // Inversion swaps letters
+  const inv = special?.type==='inversion';
+  renderCard(
+    inv ? redLetters : blueLetters,
+    inv ? blueLetters : redLetters,
+    theme, syllable, special
+  );
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderCard(blues, reds, theme, syllable, special) {
+  const card = document.getElementById('card');
+
+  // Build class list
+  let cls = 'card';
+  if (special?.type==='flash')     cls += ' special-flash';
+  if (special?.type==='inversion') cls += ' special-inversion';
+  if (special?.type==='oral') {
+    const oid = special.oral.id;
+    if (['english','marseille'].includes(oid)) cls += ' special-'+oid;
+    else if (oid==='sing')      cls += ' special-sing';
+    else if (oid==='whisper')   cls += ' special-oral';
+    else if (oid==='robot')     cls += ' special-oral';
+    else if (oid==='backwards') cls += ' special-oral';
+  }
+  if (syllable) cls += ' special-syllable';
+  card.className = cls;
+
+  let html = '';
+
+  // ── Special banner ──
+  if (special?.type==='flash') {
+    html += `<div class="special-banner flash">⚡ FLASH !</div>`;
+  } else if (special?.type==='inversion') {
+    html += `<div class="special-banner inversion">🔄 INVERSION !</div>
+             <div class="inversion-note">Bleu ↔ Rouge inversés</div>`;
+  } else if (special?.type==='oral') {
+    const o = special.oral;
+    const bannerClass = o.id==='english' ? 'english' : o.id==='marseille' ? 'marseille' : o.id==='sing' ? 'sing' : o.id==='whisper' ? 'whisper' : o.id==='robot' ? 'robot' : 'backwards';
+    html += `<div class="special-banner ${bannerClass}">${o.label}</div>`;
+    html += `<div style="font-size:clamp(0.65rem,1.2vw,0.78rem);color:var(--muted);letter-spacing:0.05em;text-align:center;padding:0 1rem">${o.desc}</div>`;
+  }
+
+  // ── Letters ──
+  html += `<div class="letters-section">
+    <div class="letters-group">
+      <div class="group-label" style="color:var(--blue-light)">✔ Obligatoire${blues.length>1?'s':''}</div>
+      <div class="letters-row">${blues.map(l=>`<div class="letter-chip blue">${l}</div>`).join('')}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="letters-group">
+      <div class="group-label" style="color:var(--red-light)">✖ Interdit${reds.length>1?'es':'e'}</div>
+      <div class="letters-row">${reds.map(l=>`<div class="letter-chip red">${l}</div>`).join('')}</div>
+    </div>
+  </div>`;
+
+  // ── Theme ──
+  if (theme) {
+    const catColor = theme.cat==='pop' ? '#c084ff' : theme.cat==='apero' ? '#ff9540' : 'var(--gold)';
+    const catLabel = theme.cat==='pop' ? 'pop culture' : theme.cat==='apero' ? 'apéro' : 'classique';
+    html += `<div class="theme-badge" style="color:${catColor};border-color:${catColor}33">
+      <span style="font-size:0.5rem;opacity:0.6;letter-spacing:0.15em;text-transform:uppercase">${catLabel} •</span>
+      ${theme.t}
+    </div>`;
+  }
+
+  // ── Syllable ──
+  if (syllable) {
+    const label = syllable.dir==='start' ? `Commence par` : `Finit par`;
+    html += `<div class="syllable-badge">
+      <span>${label}</span>
+      <span class="syl">${syllable.syl}</span>
+    </div>`;
+  }
+
+  // ── Flash timer ──
+  if (special?.type==='flash') {
+    html += `<div class="flash-timer" id="flashTimer">5</div>`;
+  }
+
+  card.innerHTML = html;
+  requestAnimationFrame(() => card.classList.add('flipping'));
+
+  // Flash countdown
+  if (special?.type==='flash') {
+    let count = 5;
+    flashInterval = setInterval(() => {
+      count--;
+      const el = document.getElementById('flashTimer');
+      if (!el) { clearInterval(flashInterval); return; }
+      el.textContent = count;
+      if (count<=2) el.classList.add('urgent');
+      if (count<=0) { clearInterval(flashInterval); el.textContent='💥'; }
+    }, 1000);
+  }
+}
+
+document.getElementById('card').addEventListener('click', newCard);
+</script>
+</body>
+</html>
